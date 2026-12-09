@@ -87,6 +87,7 @@ html,body{touch-action:none;margin:0;height:100%;overflow:hidden;background:var(
 .digits.blind{filter:blur(26px);opacity:.5}
 #game.win .digits polygon.on{animation:ledblink .35s steps(2) 8}
 @keyframes ledblink{50%{opacity:.15}}
+#game.hold .digits polygon.on{animation:ledblink .6s steps(2) infinite}
 #game.win .led polygon.on{fill:#ff3d6e}
 #game.lose .digits polygon.on{animation:flick 1.2s steps(6) 1 both}
 @keyframes flick{20%{fill:rgba(255,50,50,.15)}35%{fill:#ff2b2b}55%{fill:rgba(255,50,50,.12)}70%{fill:#c41f1f}100%{fill:#a81a1a}}
@@ -211,9 +212,11 @@ img{pointer-events:none;-webkit-user-drag:none}#sheet .card{touch-action:pan-y}
 /* globo del muñequito sobre el video (vertical) */
 .bubble{display:none}
 @media (orientation:portrait){
-  #attract .mini{display:block;position:absolute;top:30vh;bottom:auto;right:-40vw;width:32vw;transform:rotate(-90deg);animation:none;transition:right .7s cubic-bezier(.2,1.3,.4,1);z-index:2}
-  #attract.peek .mini{right:-11.6vw}
-  #attract .bubble{display:block;position:absolute;top:calc(30vh - 3vw);right:16vw;z-index:2;max-width:56vw;padding:16px 24px;border-radius:26px 26px 6px 26px;background:linear-gradient(#fff,#fff) padding-box,var(--holo) border-box;border:4px solid transparent;font-weight:800;font-size:clamp(22px,3.6vw,32px);line-height:1.1;color:var(--ink);box-shadow:0 20px 40px -18px rgba(0,0,0,.6);transform:rotate(-4deg) scale(.4);transform-origin:100% 100%;opacity:0;transition:transform .45s .25s cubic-bezier(.2,1.6,.4,1),opacity .2s .25s}
+  /* el muñequito se asoma de pie por detrás de la tarjeta de abajo */
+  #attract .mini{display:block;position:absolute;top:auto;right:7vw;bottom:calc(var(--ct,300px) - 34px);width:34vw;transform:translateY(105%);animation:none;transition:transform .7s cubic-bezier(.2,1.3,.4,1);z-index:1}
+  #attract.peek .mini{transform:translateY(0) rotate(-3deg)}
+  #attract .pitch{z-index:3}
+  #attract .bubble{display:block;position:absolute;top:auto;bottom:calc(var(--ct,300px) + 9vw);right:36vw;z-index:2;max-width:56vw;padding:16px 24px;border-radius:26px 26px 6px 26px;background:linear-gradient(#fff,#fff) padding-box,var(--holo) border-box;border:4px solid transparent;font-weight:800;font-size:clamp(22px,3.6vw,32px);line-height:1.1;color:var(--ink);box-shadow:0 20px 40px -18px rgba(0,0,0,.6);transform:rotate(-4deg) scale(.4);transform-origin:100% 100%;opacity:0;transition:transform .45s .25s cubic-bezier(.2,1.6,.4,1),opacity .2s .25s}
   #attract.peek .bubble{opacity:1;transform:rotate(-4deg) scale(1)}
 }
 @keyframes flow{from{stroke-dashoffset:2020}to{stroke-dashoffset:0}}
@@ -396,7 +399,7 @@ setInterval(runTick,3200);
 /* el muñequito se asoma sobre el video con un mensaje */
 const AT=$('#attract'),bub=$('#bubble');let bk=0;
 setInterval(()=>{if(mode!=='attract'||!booted)return;const msgs=['¿Quién se atreve?','¿Lo paras justo en 10,00?','¿Tienes buen pulso?','Un intento por promo'];
-  bub.textContent=msgs[bk++%msgs.length];AT.classList.add('peek');setTimeout(()=>AT.classList.remove('peek'),4800)},14000);
+  bub.textContent=msgs[bk++%msgs.length];cardTop();AT.classList.add('peek');setTimeout(()=>AT.classList.remove('peek'),4800)},14000);
 
 /* ---------- sonido (sintetizado, no necesita archivos) ---------- */
 let ac=null,nbuf=null;
@@ -457,12 +460,12 @@ function stop(now){cancelAnimationFrame(loop);G.style.removeProperty('--heat');c
   if(ad<=tol){st.w++;cls='win';html=`<h2 class="pop">¡Lo paraste en ${fmt(cs)}!</h2><span class="big pop">¡Tu promo es <em>GRATIS</em>!</span><p>Muéstrale esta pantalla a nuestro equipo.</p>`;
     later(()=>{SFX.win();const r=dEl.getBoundingClientRect();burst(200,false,r.left+r.width/2,r.top+r.height/2);rain(70)},150);unlock=Infinity;st.lastWin=new Date().toTimeString().slice(0,5)+' · '+fmt(cs)}
   else if(ad<=10){cls='near';html=`<h2 class="pop">${pick(['¡Uff, casi!','¡Por un pelito!','¡Tan cerquita!'])}</h2><p>${side} <b>${fmt(ad)} s</b>. Así de cerca estuvo tu promo gratis.</p>${thanks}`;
-    later(SFX.near,120);later(()=>replay(cs),500);later(()=>{G.classList.remove('ghost');breakIt()},2200);later(()=>burst(4,true),2400);unlock=T+3600}
+    later(SFX.near,120);later(()=>{G.classList.remove('hold');replay(cs)},2200);later(()=>{G.classList.remove('ghost');breakIt()},4300);later(()=>burst(4,true),4500);unlock=T+5600}
   else{cls='lose';html=`<h2 class="pop">${ad<=50?pick(['¡Uff, casi!','Ay, se te escapó','¡Estuvo cerca!']):pick(['Uy… las gomitas no lo pueden creer','¿Parpadeaste?','El muñequito se desmayó'])}</h2><p>${side} <b>${fmt(ad)} s</b>.</p>${thanks}`;
-    G.classList.add('glitch');SFX.glitch();const g=setInterval(()=>dEl.querySelectorAll('polygon').forEach(p=>p.classList.toggle('on',Math.random()<.4)),45);
-    later(()=>{clearInterval(g);G.classList.remove('glitch');show.reset();show(cs)},420);timers.push(g);
-    later(breakIt,700);later(SFX.lose,950);later(()=>burst(6,true),900);unlock=T+2600}
-  G.className='screen on done '+cls+(cls==='lose'?' glitch':'');res.innerHTML=html;saveSt();paintRec()}
+    later(()=>{G.classList.remove('hold');G.classList.add('glitch');SFX.glitch();const g=setInterval(()=>dEl.querySelectorAll('polygon').forEach(p=>p.classList.toggle('on',Math.random()<.4)),45);timers.push(g);
+    later(()=>{clearInterval(g);G.classList.remove('glitch');show.reset();show(cs)},420)},2200);
+    later(breakIt,2700);later(SFX.lose,2950);later(()=>burst(6,true),2900);unlock=T+4600}
+  G.className='screen on done '+cls+(cls==='win'?'':' hold');res.innerHTML=html;saveSt();paintRec()}
 let lagMax=0;const evtTime=e=>{const r=evtTime0(e);lagMax=Math.max(lagMax,performance.now()-r);return r};const evtTime0=e=>{const n=performance.now();return e&&e.timeStamp>0&&n-e.timeStamp>=0&&n-e.timeStamp<500?e.timeStamp:n};
 function gameClick(e){const now=evtTime(e);last=Date.now();
   if(gs==='ready'){if(performance.now()-readyAt>350)countIn()}
@@ -470,6 +473,8 @@ function gameClick(e){const now=evtTime(e);last=Date.now();
   else if(gs==='done'&&performance.now()>unlock)ready()}
 
 /* ---------- cambiar de pantalla ---------- */
+function cardTop(){const pc=document.querySelector('#attract .pitch');if(pc&&pc.offsetHeight)AT.style.setProperty('--ct',(innerHeight-pc.getBoundingClientRect().top)+'px')}
+addEventListener('resize',()=>setTimeout(cardTop,200));setInterval(cardTop,4000);
 function setMode(m){mode=m;last=Date.now();AT.classList.toggle('on',m==='attract');AT.classList.remove('peek');G.classList.toggle('on',m==='game');
   if(m==='game'){ready();[vA,vB].forEach(v=>v.pause())}else{clean();gs='ready';G.className='screen';play(cur)}}
 const toggle=()=>setMode(mode==='attract'?'game':'attract');
