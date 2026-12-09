@@ -1,5 +1,5 @@
 // Goomi Feria: guarda la app completa en el iPad para usarla sin internet.
-const V='goomi-feria-v3';
+const V='goomi-feria-v4';
 const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png','fonts/outfit-latin.woff2','media/logo.png','media/mascota.png',
  'media/goomi-cl-comercial.mp4','media/goomi-cl-ugc2.mp4','media/goomi-envios-v6.mp4','media/goomi-cl-club.mp4','media/goomi-cl-bolso-v.mp4'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});

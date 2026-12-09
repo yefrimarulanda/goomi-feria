@@ -512,7 +512,7 @@ boot();
 const OFF=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png','fonts/outfit-latin.woff2','media/logo.png','media/mascota.png','media/goomi-cl-comercial.mp4','media/goomi-cl-ugc2.mp4','media/goomi-envios-v6.mp4','media/goomi-cl-club.mp4','media/goomi-cl-bolso-v.mp4'];
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 async function offlineCheck(){try{if(!('caches' in window))return;await navigator.serviceWorker.ready;let ok=0;for(const u of OFF){if(await caches.match(u))ok++}
-  const t=$('#bootTxt');if(ok===OFF.length)t.innerHTML='Listo. Toca para empezar.<br><small style="opacity:.7">✓ Guardada en el iPad: funciona sin internet</small>';else setTimeout(offlineCheck,3000)}catch(e){}}
+  const t=document.getElementById('bootTxt');if(ok===OFF.length)t.innerHTML='Listo. Toca para empezar.<br><small style="opacity:.7">✓ Guardada en el iPad: funciona sin internet</small>';else setTimeout(offlineCheck,3000)}catch(e){}}
 </script>
 </body>
 </html>
