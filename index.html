@@ -363,7 +363,7 @@ img{pointer-events:none;-webkit-user-drag:none}#sheet .card{touch-action:pan-y}
 <script>
 {
 const $=s=>document.querySelector(s);
-const DEMO=['media/goomi-cl-comercial.mp4','media/goomi-cl-ugc2.mp4','media/goomi-envios-v6.mp4','media/goomi-cl-club.mp4','media/goomi-cl-bolso-v.mp4'];
+const DEMO=['media/goomi-comercial-60.mp4'];
 const DEF={video:'demo',vsound:'off',fx:'on',retry:'staff',tol:'0',blind:'off',idle:'120'};
 let cfg={...DEF};try{cfg={...DEF,...JSON.parse(localStorage.getItem('gf-cfg')||'{}')}}catch(e){}
 if(cfg.v!==6){cfg.v=6;cfg.tol='0';cfg.blind='off';try{localStorage.setItem('gf-cfg',JSON.stringify(cfg))}catch(e){}} /* v6: números siempre prendidos, exacto 10,00 */
@@ -545,7 +545,7 @@ $('#bootGo').onclick=()=>{audio();fs();wake();booted=true;$('#boot').style.opaci
 boot();
 }
 /* modo sin internet: guarda todo en el iPad */
-const OFF=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png','fonts/outfit-latin.woff2','media/logo.png','media/mascota.png','media/goomi-cl-comercial.mp4','media/goomi-cl-ugc2.mp4','media/goomi-envios-v6.mp4','media/goomi-cl-club.mp4','media/goomi-cl-bolso-v.mp4','media/boton.png','media/sfx-press.mp3','media/sfx-boom.mp3','media/sfx-go.mp3','media/sfx-glass.mp3','media/sfx-near.mp3','media/sfx-lose.mp3','media/sfx-win.mp3','media/sfx-tension.mp3'];
+const OFF=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png','fonts/outfit-latin.woff2','media/logo.png','media/mascota.png','media/goomi-comercial-60.mp4','media/boton.png','media/sfx-press.mp3','media/sfx-boom.mp3','media/sfx-go.mp3','media/sfx-glass.mp3','media/sfx-near.mp3','media/sfx-lose.mp3','media/sfx-win.mp3','media/sfx-tension.mp3'];
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 async function offlineCheck(){try{if(!('caches' in window))return;await navigator.serviceWorker.ready;let ok=0;for(const u of OFF){if(await caches.match(u))ok++}
   const t=document.getElementById('bootTxt');if(ok===OFF.length)t.innerHTML='Listo. Toca para empezar.<br><small style="opacity:.7">✓ Guardada en el iPad: funciona sin internet</small>';else setTimeout(offlineCheck,3000)}catch(e){}}
