@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Goomi · Páralo en 10</title>
-<meta name="claude:search" content="Juego de feria para iPad: un video de marca en bucle y, con doble clic derecho del mouse, un cronómetro digital gigante que la persona intenta detener exactamente en 10.00 segundos. Si lo logra salen confeti de gomitas y el premio; si no, una animación de casi o de fallo. Parecido a un stand de 'para el reloj' o kiosco promocional.">
+<meta name="claude:search" content="Juego de feria para iPad: un video de marca en bucle y, un cronómetro digital gigante que la persona intenta detener exactamente en 10.00 segundos. Si lo logra salen confeti de gomitas y el premio; si no, una animación de casi o de fallo. Parecido a un stand de 'para el reloj' o kiosco promocional.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Goomi Feria">
@@ -84,7 +84,9 @@ html,body{touch-action:none;margin:0;height:100%;overflow:hidden;background:var(
 .led polygon.on{fill:#ff2b2b;filter:drop-shadow(0 0 2px #ff3b3b) drop-shadow(0 0 9px rgba(255,20,20,.75))}
 .digits{font-size:min(19vw,32vh);transition:filter .3s,opacity .3s}
 #game.running .glass{transform:rotate(0) scale(1.02)}
-.digits.blind{filter:blur(26px);opacity:.5}
+#game.running .digits.blind polygon,#game.running .digits.blind polygon.on{fill:rgba(255,50,50,.1);filter:none;transition:none;animation:blindp 1.3s ease-in-out infinite alternate}
+.digits.blind .pt i{opacity:.12}
+@keyframes blindp{to{fill:rgba(255,50,50,.2)}}
 #game.win .digits polygon.on{animation:ledblink .35s steps(2) 8}
 @keyframes ledblink{50%{opacity:.15}}
 #game.hold .digits polygon.on{animation:ledblink .6s steps(2) infinite}
@@ -98,6 +100,24 @@ html,body{touch-action:none;margin:0;height:100%;overflow:hidden;background:var(
 #game footer{position:absolute;left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:3;pointer-events:none}
 #game footer .pill{transform:rotate(1deg)}
 #game .mascot{position:absolute;right:5vw;bottom:0;width:min(260px,22vw);--mx:0%;--my:42%;--mr:0deg;transform:translateX(var(--mx)) translateY(var(--my)) rotate(var(--mr));transition:transform .7s cubic-bezier(.2,1.4,.4,1);z-index:1}
+/* botón arcade */
+#arcade{position:relative;z-index:4;margin:2.5vh auto 0;width:min(38vh,50vw);aspect-ratio:1;padding:0;border:0;background:none;font:inherit;touch-action:none;cursor:pointer;outline:none;border-radius:50%}
+#arcade::before{content:"";position:absolute;left:6%;right:6%;bottom:-4%;height:22%;border-radius:50%;background:rgba(60,10,30,.5);filter:blur(16px)}
+#arcade::after{content:"";position:absolute;inset:-12%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,40,50,.6),rgba(255,40,50,.25) 70%,transparent);opacity:0}
+#game.ready #arcade::after,#game.running #arcade::after{animation:arcglow 1s ease-in-out infinite alternate}
+@keyframes arcglow{to{opacity:1}}
+#arcade img{position:absolute;inset:0;width:100%;height:100%}
+/* la cúpula es la misma foto recortada: baja y se enciende al oprimir */
+#arcade .cap{position:absolute;inset:0;transition:transform .12s cubic-bezier(.2,.9,.3,1.4),filter .12s}
+#arcade .cap img{-webkit-clip-path:ellipse(34.5% 34% at 50% 41%);clip-path:ellipse(34.5% 34% at 50% 41%)}
+#arcade.down .cap{transform:translateY(4.5%) scale(.955);filter:brightness(1.35) saturate(1.1);transition-duration:.04s}
+#arcade .top{position:absolute;left:0;right:0;top:41%;transform:translateY(-50%);color:#fff;font-weight:900;font-size:min(5.4vh,7.2vw);line-height:1;letter-spacing:-.02em;text-shadow:0 2px 3px rgba(90,0,8,.75),0 0 18px rgba(255,180,170,.55)}
+#game.count #arcade{filter:saturate(.55) brightness(.8)}
+#game.done #arcade{display:none}
+#game.done.again #arcade{display:block;width:min(22vh,34vw)}
+#game.done.again #arcade .top{font-size:min(2.6vh,4vw)}
+#game:not(.done) .ruler,#game:not(.done) .res{display:none}
+@media (orientation:landscape){#game:not(.done) .digits{font-size:min(15vw,22vh)}#game:not(.done) .board{padding:64px 24px 110px}#game:not(.done) #arcade{margin-top:1.6vh;width:min(34vh,48vw)}#game:not(.done) #arcade .top{font-size:4.8vh}#game:not(.done) .hint{margin-top:1vh}#game:not(.done) .glass{padding:1.4vh 3vw 2vh}}
 /* resultado */
 .ruler{width:min(640px,70vw);margin:2vh auto 0;position:relative;height:56px;opacity:0;transition:opacity .3s}
 .ruler .bar{position:absolute;left:0;right:0;top:22px;height:12px;border-radius:12px;background:linear-gradient(90deg,rgba(27,27,31,.08),rgba(227,57,127,.35) 46%,var(--pinkd) 50%,rgba(227,57,127,.35) 54%,rgba(27,27,31,.08))}
@@ -242,6 +262,7 @@ img{pointer-events:none;-webkit-user-drag:none}#sheet .card{touch-action:pan-y}
   #attract .pill,#attract.wide .pill{display:inline-flex;grid-column:1/-1;justify-self:stretch;margin-top:6px;font-size:clamp(16px,2.6vw,20px);background:rgba(27,27,31,.9);color:#fff;border-color:transparent}
   #attract .pill .chip{background:#fff;color:var(--ink)}
   .board{padding:120px 24px 150px}
+  #game.ready .board,#game.count .board,#game.running .board{padding-bottom:300px}
   .digits{font-size:min(21vw,20vh)}
   #game.done .digits{font-size:min(16vw,13vh)}
   .ruler{width:80vw}
@@ -307,7 +328,8 @@ img{pointer-events:none;-webkit-user-drag:none}#sheet .card{touch-action:pan-y}
     <div class="gwrap" id="gwrap"><div class="glass" id="glass">
       <div class="led digits" id="digits" role="timer" aria-label="Cronómetro"></div>
     </div></div>
-    <p class="hint"><span class="mouse"></span><span id="hintTxt">Haz clic para empezar</span></p>
+    <button id="arcade" type="button" tabindex="-1" aria-label="Botón de juego"><img src="media/boton.png" alt=""><span class="cap"><img src="media/boton.png" alt=""><span class="top" id="arcTxt">JUGAR</span></span></button>
+    <p class="hint"><span id="hintTxt">Oprime el botón rojo para empezar</span></p>
     <div class="ruler" id="ruler"><div class="bar"></div><div class="mid"></div><small style="left:0">9,00</small><small style="left:50%;transform:translateX(-50%);color:var(--ink);font-weight:800">10,00</small><small style="right:0">11,00</small><div class="mk" id="mk"></div></div>
     <div class="res" id="res" aria-live="polite"></div>
   </div>
@@ -320,7 +342,7 @@ img{pointer-events:none;-webkit-user-drag:none}#sheet .card{touch-action:pan-y}
 <div id="sheet" role="dialog" aria-modal="true" aria-label="Ajustes">
   <div class="card">
     <h3>Ajustes del stand</h3>
-    <p class="sub">Solo para el equipo. Se abre dejando el dedo sobre el logo 3 segundos (con el mouse no abre).</p>
+    <p class="sub">Solo para el equipo. Se abre dejando el dedo sobre el logo 3 segundos.</p>
     <div class="row"><span>Hoy</span><div class="stats" id="stats"></div></div>
     <div class="row"><span>Video de inicio</span><div class="seg" id="segVideo" data-k="video"><button data-v="demo">Demo Goomi</button><button data-v="v45">Video 45 s</button><button data-v="v60">Video 60 s</button></div></div>
     <div class="row"><span>Cargar videos</span><div class="slot">
@@ -329,12 +351,13 @@ img{pointer-events:none;-webkit-user-drag:none}#sheet .card{touch-action:pan-y}
       <span id="slotInfo"></span></div></div>
     <div class="row"><span>Sonido del video</span><div class="seg" data-k="vsound"><button data-v="off">Silencio</button><button data-v="on">Con sonido</button></div></div>
     <div class="row"><span>Efectos del juego</span><div class="seg" data-k="fx"><button data-v="on">Con sonido</button><button data-v="off">Silencio</button></div></div>
-    <div class="row"><span>Cambiar pantalla</span><div class="seg" data-k="toggle"><button data-v="2">Doble clic derecho</button><button data-v="1">Un clic derecho</button></div></div>
+    <div class="row"><span>Nuevo intento</span><div class="seg" data-k="retry"><button data-v="staff">Lo activa el equipo</button><button data-v="btn">Con el botón rojo</button></div></div>
+    <div class="row"><span>Ir a</span><div class="seg"><button class="btn" id="goVideo">Video</button><button class="btn" id="goGame">Cronómetro listo</button></div></div>
     <div class="row"><span>Para ganar</span><div class="seg" data-k="tol"><button data-v="0">Exacto 10,00</button><button data-v="1">±0,01</button><button data-v="2">±0,02</button><button data-v="5">±0,05</button></div></div>
-    <div class="row"><span>Modo a ciegas</span><div class="seg" data-k="blind"><button data-v="off">No</button><button data-v="3">Se borra a los 3 s</button><button data-v="5">A los 5 s</button></div></div>
+    <div class="row"><span>Modo a ciegas</span><div class="seg" data-k="blind"><button data-v="off">No</button><button data-v="3">Se apaga a los 3 s</button><button data-v="5">A los 5 s</button><button data-v="7">A los 7 s</button></div></div>
     <div class="row"><span>Volver al video solo</span><div class="seg" data-k="idle"><button data-v="0">Nunca</button><button data-v="60">Tras 1 min</button><button data-v="120">Tras 2 min</button></div></div>
     <div class="row"><span>Pantalla</span><div class="seg"><button class="btn" id="fsBtn">Pantalla completa</button><button class="btn" id="resetStats">Reiniciar conteo</button><button class="btn ink" id="closeSheet">Listo</button></div></div>
-    <p class="help">Mouse: <b>clic izquierdo</b> = empezar / parar / siguiente persona. <b>Doble clic derecho</b> = cambiar entre video y cronómetro. Con dedo: toque con dos dedos para cambiar. Teclado: espacio = jugar, V = cambiar, S = ajustes.</p>
+    <p class="help">Comandos del equipo:<br><b>Dos dedos quietos 1 segundo</b> (fuera del botón): del video pasa al cronómetro; después de un intento, activa el siguiente; con el cronómetro listo, vuelve al video.<br><b>Un dedo en el logo 3 segundos</b>, en el cronómetro: abre estos ajustes y cancela un intento en curso.<br>El público solo puede usar el <b>botón rojo</b>.</p>
   </div>
 </div>
 
@@ -342,8 +365,9 @@ img{pointer-events:none;-webkit-user-drag:none}#sheet .card{touch-action:pan-y}
 {
 const $=s=>document.querySelector(s);
 const DEMO=['media/goomi-cl-comercial.mp4','media/goomi-cl-ugc2.mp4','media/goomi-envios-v6.mp4','media/goomi-cl-club.mp4','media/goomi-cl-bolso-v.mp4'];
-const DEF={video:'demo',vsound:'off',fx:'on',toggle:'2',tol:'0',blind:'off',idle:'120'};
+const DEF={video:'demo',vsound:'off',fx:'on',retry:'staff',tol:'0',blind:'3',idle:'120'};
 let cfg={...DEF};try{cfg={...DEF,...JSON.parse(localStorage.getItem('gf-cfg')||'{}')}}catch(e){}
+if(cfg.v!==5){cfg.v=5;cfg.tol='0';cfg.blind='3';try{localStorage.setItem('gf-cfg',JSON.stringify(cfg))}catch(e){}} /* v5: más difícil por defecto */
 const save=()=>{try{localStorage.setItem('gf-cfg',JSON.stringify(cfg))}catch(e){}};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const fresh=()=>({date:today(),n:0,w:0,best:null});
@@ -403,20 +427,26 @@ setInterval(()=>{if(mode!=='attract'||!booted)return;const msgs=['¿Quién se at
 
 /* ---------- sonido (sintetizado, no necesita archivos) ---------- */
 let ac=null,nbuf=null;
-const audio=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running'){const p=ac.resume();if(p&&p.catch)p.catch(()=>{})}if(!nbuf){nbuf=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}}catch(e){}};
+const audio=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running'){const p=ac.resume();if(p&&p.catch)p.catch(()=>{})}decode();if(!nbuf){nbuf=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}}catch(e){}};
 const on=()=>ac&&cfg.fx==='on';
 function tone(f,t,d,type='triangle',g=.18,f2){if(!on())return;const o=ac.createOscillator(),v=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);v.gain.setValueAtTime(0,s);v.gain.linearRampToValueAtTime(g,s+.012);v.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(v).connect(ac.destination);o.start(s);o.stop(s+d+.05)}
 function noise(t,d,f1,f2,g=.3,type='bandpass'){if(!on()||!nbuf)return;const s=ac.currentTime+t,src=ac.createBufferSource(),fl=ac.createBiquadFilter(),v=ac.createGain();src.buffer=nbuf;fl.type=type;fl.frequency.setValueAtTime(f1,s);fl.frequency.exponentialRampToValueAtTime(f2,s+d);fl.Q.value=1.2;v.gain.setValueAtTime(g,s);v.gain.exponentialRampToValueAtTime(.001,s+d);src.connect(fl).connect(v).connect(ac.destination);src.start(s);src.stop(s+d+.05)}
+/* sonidos grabados (media/sfx-*.mp3); si alguno no carga, suena el sintetizado */
+const SND={},RAW={};['press','boom','go','glass','near','lose','win','tension'].forEach(k=>fetch('media/sfx-'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b){RAW[k]=b;decode()}}).catch(()=>{}));
+function decode(){if(!ac)return;for(const k of Object.keys(RAW)){const b=RAW[k];delete RAW[k];try{ac.decodeAudioData(b,x=>{SND[k]=x},()=>{})}catch(e){}}}
+function snd(k,g=.8,loop){if(!on()||!SND[k])return null;const s=ac.createBufferSource(),v=ac.createGain();s.buffer=SND[k];s.loop=!!loop;const t=ac.currentTime;v.gain.setValueAtTime(loop?.0001:g,t);if(loop)v.gain.linearRampToValueAtTime(g,t+.8);s.connect(v).connect(ac.destination);s.start();return{stop(){try{v.gain.cancelScheduledValues(ac.currentTime);v.gain.setValueAtTime(g,ac.currentTime);v.gain.linearRampToValueAtTime(.0001,ac.currentTime+.15);s.stop(ac.currentTime+.2)}catch(e){}}}}
+let drone=null;const endDrone=()=>{if(drone){drone.stop();drone=null}};
 const SFX={
+ press:()=>{snd('press',1)||noise(0,.04,3000,2500,.4,'highpass')},
  whoosh:(t=0)=>noise(t,.32,400,4000,.35),
  thump:()=>{tone(80,0,.16,'sine',.55,45);tone(80,.17,.16,'sine',.4,45)},
  beep:f=>{tone(f,0,.16,'square',.09);tone(f*2,0,.12,'sine',.08)},
- go:()=>{tone(1568,0,.28,'square',.09);tone(2093,.03,.3,'sine',.1)},
+ go:()=>{if(snd('go',.55))return;tone(1568,0,.28,'square',.09);tone(2093,.03,.3,'sine',.1)},
  stop:()=>{noise(0,.04,3000,2500,.5,'highpass');tone(1400,0,.05,'square',.08)},
- win:()=>{[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.09,.5,'triangle',.2));[1568,2093,2637].forEach((f,i)=>tone(f,.55+i*.07,.4,'sine',.1));noise(.5,.08,5000,4000,.25,'highpass');tone(2637,.52,.5,'sine',.12);tone(3136,.6,.6,'sine',.1)},
- near:()=>{tone(784,0,.18,'triangle',.18);tone(988,.16,.18,'triangle',.18);tone(740,.36,.5,'triangle',.18,600)},
- lose:()=>{[784,740,698].forEach((f,i)=>tone(f,i*.3,.3,'sawtooth',.06));tone(660,.9,.8,'sawtooth',.06,480)},
- crack:()=>{noise(0,.12,2500,800,.7,'highpass');noise(.05,.5,900,150,.5,'lowpass');tone(110,0,.3,'sine',.4,50)},
+ win:()=>{snd('win',.9);[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.09,.5,'triangle',.2));[1568,2093,2637].forEach((f,i)=>tone(f,.55+i*.07,.4,'sine',.1));noise(.5,.08,5000,4000,.25,'highpass');tone(2637,.52,.5,'sine',.12);tone(3136,.6,.6,'sine',.1)},
+ near:()=>{if(snd('near',.6))return;tone(784,0,.18,'triangle',.18);tone(988,.16,.18,'triangle',.18);tone(740,.36,.5,'triangle',.18,600)},
+ lose:()=>{if(snd('lose',.6))return;[784,740,698].forEach((f,i)=>tone(f,i*.3,.3,'sawtooth',.06));tone(660,.9,.8,'sawtooth',.06,480)},
+ crack:()=>{if(snd('glass',.8))return;noise(0,.12,2500,800,.7,'highpass');noise(.05,.5,900,150,.5,'lowpass');tone(110,0,.3,'sine',.4,50)},
  glitch:()=>{tone(90,0,.25,'square',.08);tone(1800,0,.25,'square',.03,600)}};
 
 /* ---------- confeti de gomitas y billetes ---------- */
@@ -435,25 +465,26 @@ function burst(n,sad,ox,oy){parts=[];const W=innerWidth,H=innerHeight;for(let i=
 const G=$('#game'),dEl=$('#digits'),show=led(dEl),res=$('#res'),mk=$('#mk'),glass=$('#glass'),gwrap=$('#gwrap'),intro=$('#intro'),num=$('#num');
 let t0=0,loop=0,unlock=0,last=Date.now(),blindAt=0,readyAt=0,timers=[];
 const later=(fn,ms)=>{timers.push(setTimeout(fn,ms))};
-function clean(){timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(loop);cancelAnimationFrame(raf);parts=[];cx.clearRect(0,0,innerWidth,innerHeight);
+function clean(){endDrone();timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(loop);cancelAnimationFrame(raf);parts=[];cx.clearRect(0,0,innerWidth,innerHeight);
   gwrap.querySelectorAll('.shard,.crackfx').forEach(n=>n.remove());glass.style.visibility='';intro.className='';num.innerHTML='';G.style.removeProperty('--heat');dEl.classList.remove('blind')}
 function paintRec(){$('#recTxt').innerHTML='Páralo en <b>10,00</b>'} /* sin conteos en pantalla: solo el equipo los ve en Ajustes */
-function ready(){clean();gs='ready';G.className='screen on';show.reset();show(0);res.innerHTML='';mk.style.left='0';readyAt=performance.now();paintRec()}
+const arcTxt=t=>{$('#arcTxt').textContent=t};
+function ready(){clean();gs='ready';G.className='screen on ready';arcTxt('JUGAR');$('#hintTxt').textContent=cfg.blind==='off'?'Oprime el botón rojo para empezar':'Los números se apagan a los '+cfg.blind+' segundos: ¡cuenta mentalmente!';show.reset();show(0);res.innerHTML='';mk.style.left='0';readyAt=performance.now();paintRec()}
 /* intro: ¿ESTÁS LISTO? → 3 · 2 · 1 → ¡YA! */
 function beat(){intro.classList.remove('beat');void intro.offsetWidth;intro.classList.add('beat');SFX.thump()}
-function countIn(){gs='count';G.className='screen on count';intro.className='on words';beat();SFX.whoosh();SFX.whoosh(.12);
+function countIn(){gs='count';G.className='screen on count';arcTxt('LISTO');intro.className='on words';beat();snd('boom',.8);SFX.whoosh();SFX.whoosh(.12);
   const N=(t,txt,f,ya)=>later(()=>{num.innerHTML=`<b class="${ya?'ya':''}">${txt}</b>`;beat();f?SFX.beep(f):SFX.go()},t);
   later(()=>{intro.className='on count';SFX.whoosh()},850);
   N(1050,'3',660);N(1450,'2',784);N(1850,'1',988);N(2250,'¡YA!',0,true);
   later(()=>{intro.classList.add('out')},2480);
   later(()=>{intro.className='';num.innerHTML='';start(performance.now())},2760)}
-function start(now){gs='running';G.className='screen on running';t0=now;blindAt=cfg.blind==='off'?0:+cfg.blind*1000;
+function start(now){gs='running';G.className='screen on running';arcTxt('¡PARA!');t0=now;drone=snd('tension',.3,true);blindAt=cfg.blind==='off'?0:+cfg.blind*1000;
   const f=()=>{if(gs!=='running')return;const ms=performance.now()-t0;show(Math.floor(ms/10));G.style.setProperty('--heat',Math.max(0,Math.min(1,(ms-6000)/6000)).toFixed(2));if(blindAt&&ms>blindAt)dEl.classList.add('blind');if(ms>30000){stop(performance.now());return}loop=requestAnimationFrame(f)};loop=requestAnimationFrame(f)}
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function replay(cs){const a=cs-30,t=performance.now();const f=n=>{if(gs!=='done')return;const p=Math.max(0,Math.min(1,(n-t)/1300)),e=1-Math.pow(1-p,3);show(a+30*e);if(p<1)loop=requestAnimationFrame(f);else{show(cs);G.classList.add('ghost')}};loop=requestAnimationFrame(f)}
 function breakIt(){glass.style.visibility='hidden';['sl','sr'].forEach(k=>{const c=glass.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));c.style.visibility='visible';c.classList.add('shard',k);gwrap.appendChild(c)});
   gwrap.insertAdjacentHTML('beforeend','<svg class="crackfx" viewBox="0 0 100 400" preserveAspectRatio="none"><path d="M60 0 L35 84 L72 160 L26 244 L62 316 L40 400"/></svg>');SFX.crack()}
-function stop(now){cancelAnimationFrame(loop);G.style.removeProperty('--heat');const cs=Math.floor((now-t0)/10),d=cs-1000,ad=Math.abs(d),tol=+cfg.tol;gs='done';show(cs);dEl.classList.remove('blind');SFX.stop();
+function stop(now){endDrone();cancelAnimationFrame(loop);G.style.removeProperty('--heat');const cs=Math.floor((now-t0)/10),d=cs-1000,ad=Math.abs(d),tol=+cfg.tol;gs='done';show(cs);dEl.classList.remove('blind');SFX.stop();
   if(st.date!==today())st=fresh();const prev=st.best;st.n++;if(prev===null||ad<prev)st.best=ad;const record=prev!==null&&ad<prev;
   const pos=Math.max(0,Math.min(100,50+d/2));later(()=>mk.style.left=pos+'%',60);
   const side=d<0?'Te faltaron':'Te pasaste por',thanks='<p class="again">Igual te llevas tus Goomi. ¡Gracias por jugar!</p>';let cls,html;const T=performance.now();
@@ -465,12 +496,12 @@ function stop(now){cancelAnimationFrame(loop);G.style.removeProperty('--heat');c
     later(()=>{G.classList.remove('hold');G.classList.add('glitch');SFX.glitch();const g=setInterval(()=>dEl.querySelectorAll('polygon').forEach(p=>p.classList.toggle('on',Math.random()<.4)),45);timers.push(g);
     later(()=>{clearInterval(g);G.classList.remove('glitch');show.reset();show(cs)},420)},2200);
     later(breakIt,2700);later(SFX.lose,2950);later(()=>burst(6,true),2900);unlock=T+4600}
-  G.className='screen on done '+cls+(cls==='win'?'':' hold');res.innerHTML=html;saveSt();paintRec()}
+  G.className='screen on done '+cls+(cls==='win'?'':' hold');res.innerHTML=html;if(cls!=='win'&&cfg.retry==='btn')later(()=>{arcTxt('OTRA VEZ');G.classList.add('again')},unlock-T);saveSt();paintRec()}
 let lagMax=0;const evtTime=e=>{const r=evtTime0(e);lagMax=Math.max(lagMax,performance.now()-r);return r};const evtTime0=e=>{const n=performance.now();return e&&e.timeStamp>0&&n-e.timeStamp>=0&&n-e.timeStamp<500?e.timeStamp:n};
 function gameClick(e){const now=evtTime(e);last=Date.now();
   if(gs==='ready'){if(performance.now()-readyAt>350)countIn()}
   else if(gs==='running'){if(now-t0>250)stop(now)}
-  else if(gs==='done'&&performance.now()>unlock)ready()}
+  else if(gs==='done'&&cfg.retry==='btn'&&performance.now()>unlock)ready()}
 
 /* ---------- cambiar de pantalla ---------- */
 function cardTop(){const pc=document.querySelector('#attract .pitch');if(pc&&pc.offsetHeight)AT.style.setProperty('--ct',(innerHeight-pc.getBoundingClientRect().top)+'px')}
@@ -478,18 +509,20 @@ addEventListener('resize',()=>setTimeout(cardTop,200));setInterval(cardTop,4000)
 function setMode(m){mode=m;last=Date.now();AT.classList.toggle('on',m==='attract');AT.classList.remove('peek');G.classList.toggle('on',m==='game');
   if(m==='game'){ready();[vA,vB].forEach(v=>v.pause())}else{clean();gs='ready';G.className='screen';play(cur)}}
 const toggle=()=>setMode(mode==='attract'?'game':'attract');
-let rTimes=[],lastPD2=-1e9;
-function right(){if(!booted||sheetOn||(mode==='game'&&(gs==='count'||gs==='running')))return;const n=performance.now();if(cfg.toggle==='1'){toggle();return}rTimes=rTimes.filter(t=>n-t<600);rTimes.push(n);if(rTimes.length>=2){rTimes=[];toggle()}}
-addEventListener('contextmenu',e=>{e.preventDefault();if(performance.now()-lastPD2<1000)return;right()});
-const touches=new Set();let touchT=0;
-addEventListener('pointerdown',e=>{audio();if(sheetOn||!booted)return;
-  if(e.pointerType==='touch'){touches.add(e.pointerId);if(touches.size>=2){clearTimeout(touchT);touches.clear();if(!(mode==='game'&&(gs==='count'||gs==='running')))toggle();return}
-    if(mode==='game'&&!(e.target.closest&&e.target.closest('#logoBtn'))){if(gs==='running'){gameClick(e);return}const ts=e.timeStamp;touchT=setTimeout(()=>gameClick({timeStamp:ts}),90)}return}
-  if(e.button===2){lastPD2=performance.now();right();return}if(e.button!==0)return;
-  if(mode==='game'&&e.target.closest&&e.target.closest('#logoBtn'))return;if(mode==='game')gameClick(e)});
-addEventListener('pointerup',e=>touches.delete(e.pointerId));addEventListener('pointercancel',e=>touches.delete(e.pointerId));
+const busy=()=>mode==='game'&&(gs==='count'||gs==='running');
+/* equipo: dos dedos quietos 1 s fuera del botón */
+function staff(){if(!booted||sheetOn||busy())return;if(mode==='game'&&gs==='done')ready();else toggle()}
+addEventListener('contextmenu',e=>e.preventDefault());
+const arc=$('#arcade'),touches=new Set();let staffT=0;const isIn=(e,s)=>!!(e.target.closest&&e.target.closest(s));
+const endStaff=()=>clearTimeout(staffT);
+addEventListener('pointerdown',e=>{audio();if(sheetOn||!booted)return;last=Date.now();
+  if(mode==='game'&&isIn(e,'#arcade')){if(e.pointerType==='mouse'&&e.button!==0)return;arc.classList.add('down');SFX.press();gameClick(e);return}
+  if(e.pointerType!=='touch'||isIn(e,'#logoBtn'))return;
+  touches.add(e.pointerId);endStaff();if(touches.size===2)staffT=setTimeout(staff,900)});
+['pointerup','pointercancel'].forEach(k=>addEventListener(k,e=>{arc.classList.remove('down');if(touches.delete(e.pointerId))endStaff()}));
+addEventListener('blur',()=>{touches.clear();endStaff()});
 addEventListener('keydown',e=>{if(e.repeat)return;if(sheetOn){if(e.key==='Escape')closeSheet();return}if(!booted)return;audio();
-  if(e.key===' '||e.key==='Enter'){e.preventDefault();if(mode==='game')gameClick(e)}else if(/^[vV]$/.test(e.key)||e.key==='Escape')toggle();else if(/^[sS]$/.test(e.key))openSheet()});
+  if(e.key===' '||e.key==='Enter'){e.preventDefault();if(mode==='game')gameClick(e)}else if(/^[vV]$/.test(e.key)||e.key==='Escape')staff();else if(/^[sS]$/.test(e.key))openSheet()});
 setInterval(()=>{const lim=+cfg.idle*1000;if(mode==='game'&&!sheetOn&&lim&&(gs==='ready'||(gs==='done'&&!G.classList.contains('win')))&&Date.now()-last>lim)setMode('attract')},5000);
 
 /* ---------- ajustes ---------- */
@@ -500,8 +533,8 @@ function paint(){document.querySelectorAll('.seg[data-k]').forEach(s=>s.querySel
   if(st.date!==today())st=fresh();const t=st.best===null?'—':(st.best===0?'10,00 exacto':'a '+fmt(st.best)+' s');$('#stats').innerHTML=`<div><b>${st.n}</b>intentos</div><div><b>${st.w}</b>ganadores</div><div><b style="font-size:22px">${t}</b>mejor intento</div><div><b style="font-size:22px">${st.lastWin||'—'}</b>último ganador</div><div><b style="font-size:22px">${lagMax.toFixed(0)} ms</b>desfase del clic</div>`}
 function slotInfo(){$('#slotInfo').textContent=['v45','v60'].map(k=>urls[k]?(k==='v45'?'45 s: ':'60 s: ')+(urls[k+'n']||'cargado'):'').filter(Boolean).join(' · ')||'Aún no hay videos propios: se usa el demo.'}
 function openSheet(){if(mode==='game'&&(gs==='running'||gs==='count'))ready();sheetOn=true;paint();$('#sheet').classList.add('on')}
-function closeSheet(){sheetOn=false;$('#sheet').classList.remove('on');last=Date.now()}
-$('#closeSheet').onclick=closeSheet;
+function closeSheet(){sheetOn=false;touches.clear();if(mode==='game'&&gs==='ready')ready();$('#sheet').classList.remove('on');last=Date.now()}
+$('#closeSheet').onclick=closeSheet;$('#goVideo').onclick=()=>{closeSheet();setMode('attract')};$('#goGame').onclick=()=>{closeSheet();setMode('game')};
 document.querySelectorAll('.seg[data-k] button').forEach(b=>b.addEventListener('click',()=>{const k=b.parentNode.dataset.k;if(k==='video'&&b.dataset.v!=='demo'&&!urls[b.dataset.v]){$('#slotInfo').textContent='Primero carga ese video con el botón de abajo.';return}cfg[k]=b.dataset.v;save();paint();if(k==='video'||k==='vsound'){loadList();prime()}}));
 document.querySelectorAll('.slot input').forEach(inp=>inp.addEventListener('change',async()=>{const f=inp.files[0];if(!f)return;const k=inp.dataset.slot;if(urls[k])urls[k].forEach(u=>URL.revokeObjectURL(u));urls[k]=[URL.createObjectURL(f)];urls[k+'n']=f.name;const ok=await dbPut(k,{blob:f,name:f.name});cfg.video=k;save();paint();loadList();slotInfo();if(!ok)$('#slotInfo').textContent+=' (este navegador no lo guarda: hay que cargarlo de nuevo si se recarga la página)'}));
 $('#resetStats').onclick=()=>{st=fresh();saveSt();paint();paintRec()};
@@ -512,9 +545,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 $('#bootGo').onclick=()=>{audio();fs();wake();booted=true;$('#boot').style.opacity=0;setTimeout(()=>{const b=$('#boot');if(b)b.remove()},500);play(cur);prime()};
 boot();
 }
-
 /* modo sin internet: guarda todo en el iPad */
-const OFF=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png','fonts/outfit-latin.woff2','media/logo.png','media/mascota.png','media/goomi-cl-comercial.mp4','media/goomi-cl-ugc2.mp4','media/goomi-envios-v6.mp4','media/goomi-cl-club.mp4','media/goomi-cl-bolso-v.mp4'];
+const OFF=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png','fonts/outfit-latin.woff2','media/logo.png','media/mascota.png','media/goomi-cl-comercial.mp4','media/goomi-cl-ugc2.mp4','media/goomi-envios-v6.mp4','media/goomi-cl-club.mp4','media/goomi-cl-bolso-v.mp4','media/boton.png','media/sfx-press.mp3','media/sfx-boom.mp3','media/sfx-go.mp3','media/sfx-glass.mp3','media/sfx-near.mp3','media/sfx-lose.mp3','media/sfx-win.mp3','media/sfx-tension.mp3'];
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 async function offlineCheck(){try{if(!('caches' in window))return;await navigator.serviceWorker.ready;let ok=0;for(const u of OFF){if(await caches.match(u))ok++}
   const t=document.getElementById('bootTxt');if(ok===OFF.length)t.innerHTML='Listo. Toca para empezar.<br><small style="opacity:.7">✓ Guardada en el iPad: funciona sin internet</small>';else setTimeout(offlineCheck,3000)}catch(e){}}
