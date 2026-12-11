@@ -354,7 +354,6 @@ img{pointer-events:none;-webkit-user-drag:none}#sheet .card{touch-action:pan-y}
     <div class="row"><span>Nuevo intento</span><div class="seg" data-k="retry"><button data-v="staff">Lo activa el equipo</button><button data-v="btn">Con el botón rojo</button></div></div>
     <div class="row"><span>Ir a</span><div class="seg"><button class="btn" id="goVideo">Video</button><button class="btn" id="goGame">Cronómetro listo</button></div></div>
     <div class="row"><span>Para ganar</span><div class="seg" data-k="tol"><button data-v="0">Exacto 10,00</button><button data-v="1">±0,01</button><button data-v="2">±0,02</button><button data-v="5">±0,05</button></div></div>
-    <div class="row"><span>Modo a ciegas</span><div class="seg" data-k="blind"><button data-v="off">No</button><button data-v="3">Se apaga a los 3 s</button><button data-v="5">A los 5 s</button><button data-v="7">A los 7 s</button></div></div>
     <div class="row"><span>Volver al video solo</span><div class="seg" data-k="idle"><button data-v="0">Nunca</button><button data-v="60">Tras 1 min</button><button data-v="120">Tras 2 min</button></div></div>
     <div class="row"><span>Pantalla</span><div class="seg"><button class="btn" id="fsBtn">Pantalla completa</button><button class="btn" id="resetStats">Reiniciar conteo</button><button class="btn ink" id="closeSheet">Listo</button></div></div>
     <p class="help">Comandos del equipo:<br><b>Dos dedos quietos 1 segundo</b> (fuera del botón): del video pasa al cronómetro; después de un intento, activa el siguiente; con el cronómetro listo, vuelve al video.<br><b>Un dedo en el logo 3 segundos</b>, en el cronómetro: abre estos ajustes y cancela un intento en curso.<br>El público solo puede usar el <b>botón rojo</b>.</p>
@@ -365,9 +364,9 @@ img{pointer-events:none;-webkit-user-drag:none}#sheet .card{touch-action:pan-y}
 {
 const $=s=>document.querySelector(s);
 const DEMO=['media/goomi-cl-comercial.mp4','media/goomi-cl-ugc2.mp4','media/goomi-envios-v6.mp4','media/goomi-cl-club.mp4','media/goomi-cl-bolso-v.mp4'];
-const DEF={video:'demo',vsound:'off',fx:'on',retry:'staff',tol:'0',blind:'3',idle:'120'};
+const DEF={video:'demo',vsound:'off',fx:'on',retry:'staff',tol:'0',blind:'off',idle:'120'};
 let cfg={...DEF};try{cfg={...DEF,...JSON.parse(localStorage.getItem('gf-cfg')||'{}')}}catch(e){}
-if(cfg.v!==5){cfg.v=5;cfg.tol='0';cfg.blind='3';try{localStorage.setItem('gf-cfg',JSON.stringify(cfg))}catch(e){}} /* v5: más difícil por defecto */
+if(cfg.v!==6){cfg.v=6;cfg.tol='0';cfg.blind='off';try{localStorage.setItem('gf-cfg',JSON.stringify(cfg))}catch(e){}} /* v6: números siempre prendidos, exacto 10,00 */
 const save=()=>{try{localStorage.setItem('gf-cfg',JSON.stringify(cfg))}catch(e){}};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const fresh=()=>({date:today(),n:0,w:0,best:null});
